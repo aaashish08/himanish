@@ -1,0 +1,181 @@
+const refresh = document.querySelector('#refresh');
+const status = document.querySelector('#loading-status');
+const dashboard = document.querySelector('#rsvp-dashboard');
+const search = document.querySelector('#guest-search');
+const attendance = document.querySelector('#attendance-filter');
+const eventFilter = document.querySelector('#event-filter');
+const guestCount = document.querySelector('#guest-count');
+const tableView = document.querySelector('#guest-table-view');
+const tbody = document.querySelector('#guest-rows');
+const backend = document.body.dataset.organizerBackend;
+const actions = document.querySelector('#organizer-actions');
+const download = document.querySelector('#download-csv');
+const dateFormat = new Intl.DateTimeFormat('en-IN', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
+});
+
+let guests = [];
+let eventNames = {};
+let credential;
+
+function showTotals(selector, items) {
+  const container = document.querySelector(selector);
+  container.replaceChildren(...items.map(([label, value]) => {
+    const item = document.createElement('div');
+    const title = document.createElement('dt');
+    const total = document.createElement('dd');
+    title.textContent = label;
+    total.textContent = value;
+    item.append(title, total);
+    return item;
+  }));
+}
+
+function renderGuests() {
+  const query = search.value.trim().toLowerCase();
+  const filtered = guests.filter((guest) =>
+    (!query || guest.name.toLowerCase().includes(query) || guest.email.toLowerCase().includes(query)) &&
+    (!attendance.value || guest.attendance === attendance.value) &&
+    (!eventFilter.value || guest.events.includes(eventFilter.value)),
+  );
+  guestCount.textContent = filtered.length === 0
+    ? (guests.length === 0 ? 'No replies yet.' : 'No replies match these filters.')
+    : `Showing ${filtered.length} of ${guests.length} replies.`;
+  tableView.hidden = filtered.length === 0;
+
+  tbody.replaceChildren(...filtered.map((guest) => {
+    const row = document.createElement('tr');
+    const name = document.createElement('strong');
+    const email = document.createElement('span');
+    name.textContent = guest.name;
+    email.textContent = guest.email;
+    email.className = 'guest-email';
+    row.insertCell().append(name, email);
+    row.insertCell().textContent = guest.attendance === 'yes' ? 'Attending' : 'Declined';
+    row.insertCell().textContent = guest.partySize;
+    row.insertCell().textContent = guest.events.map((key) => eventNames[key]).join(', ') || '—';
+    row.insertCell().textContent = dateFormat.format(new Date(guest.submittedAt));
+    return row;
+  }));
+}
+
+function organizerRequest(resource, token) {
+  if (!backend) return fetch('/organizer/' + resource, { cache: 'no-store' });
+  return fetch(backend + '/organizer/api/' + resource, {
+    headers: token ? { Authorization: 'Bearer ' + token } : {},
+    credentials: 'omit',
+    cache: 'no-store',
+  });
+}
+
+function lockDashboard(message) {
+  credential = undefined;
+  guests = [];
+  eventNames = {};
+  tbody.replaceChildren();
+  showTotals('#rsvp-totals', []);
+  showTotals('#event-totals', []);
+  search.value = '';
+  attendance.value = '';
+  eventFilter.replaceChildren(new Option('All events', ''));
+  dashboard.hidden = true;
+  actions.hidden = true;
+  status.textContent = message;
+}
+
+function handleLinkError(response) {
+  if (!backend || ![401, 403, 503].includes(response.status)) return false;
+  lockDashboard(response.status === 503
+    ? 'The private dashboard link is unavailable. Please check with the wedding organizers.'
+    : 'Open the private dashboard link shared by the wedding organizers.');
+  return true;
+}
+
+async function downloadCsv() {
+  const token = credential;
+  download.disabled = true;
+  try {
+    const response = await organizerRequest('guests.csv', token);
+    if (token !== credential || handleLinkError(response)) return;
+    if (!response.ok) throw new Error('CSV unavailable');
+    const blob = await response.blob();
+    if (token !== credential) return;
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'himanish-rsvps.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    if (token === credential) status.textContent = 'The CSV could not be downloaded. Please try again.';
+  } finally {
+    download.disabled = false;
+  }
+}
+
+async function loadReplies() {
+  const token = credential;
+  refresh.disabled = true;
+  status.textContent = 'Loading replies…';
+  try {
+    const response = await organizerRequest('data', token);
+    if (token !== credential || handleLinkError(response)) return;
+    if (!response.ok || response.redirected) throw new Error('Unable to load replies');
+    const data = await response.json();
+    if (token !== credential) return;
+    ({ guests, eventNames } = data);
+    if (actions) actions.hidden = false;
+
+    const attending = guests.filter((guest) => guest.attendance === 'yes');
+    showTotals('#rsvp-totals', [
+      ['Guests attending', attending.reduce((total, guest) => total + guest.partySize, 0)],
+      ['Accepted replies', attending.length],
+      ['Declined replies', guests.length - attending.length],
+      ['Total replies', guests.length],
+    ]);
+    showTotals('#event-totals', Object.entries(eventNames).map(([key, label]) => [
+      label,
+      attending.reduce((total, guest) => total + (guest.events.includes(key) ? guest.partySize : 0), 0),
+    ]));
+
+    const selectedEvent = eventFilter.value;
+    eventFilter.replaceChildren(new Option('All events', ''), ...Object.entries(eventNames)
+      .map(([key, label]) => new Option(label, key)));
+    eventFilter.value = Object.hasOwn(eventNames, selectedEvent) ? selectedEvent : '';
+    renderGuests();
+    dashboard.hidden = false;
+    status.textContent = '';
+  } catch {
+    if (token === credential) {
+      const message = 'Could not load replies. Please try again.';
+      if (backend) lockDashboard(message);
+      else status.textContent = message;
+    }
+  } finally {
+    refresh.disabled = false;
+  }
+}
+
+refresh.addEventListener('click', loadReplies);
+search.addEventListener('input', renderGuests);
+attendance.addEventListener('change', renderGuests);
+eventFilter.addEventListener('change', renderGuests);
+if (backend) {
+  download.addEventListener('click', downloadCsv);
+  document.querySelector('#pages-lock').addEventListener('click', () => {
+    lockDashboard('Dashboard locked. Reopen your private dashboard link to continue.');
+  });
+
+  const hash = location.hash;
+  if (hash) history.replaceState(null, '', location.pathname + location.search);
+  const token = hash.match(/^#key=([A-Za-z0-9_-]{43})$/)?.[1];
+  if (token) {
+    credential = token;
+    loadReplies();
+  } else {
+    lockDashboard('Open the private dashboard link shared by the wedding organizers.');
+  }
+} else {
+  loadReplies();
+}
