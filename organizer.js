@@ -17,6 +17,9 @@ const dateFormat = new Intl.DateTimeFormat('en-IN', {
 let guests = [];
 let eventNames = {};
 let credential;
+let refreshTimer;
+let lastReplyPayload;
+const refreshIntervalMs = 15_000;
 
 function showTotals(selector, items) {
   const container = document.querySelector(selector);
@@ -69,7 +72,9 @@ function organizerRequest(resource, token) {
 }
 
 function lockDashboard(message) {
+  clearInterval(refreshTimer);
   credential = undefined;
+  lastReplyPayload = undefined;
   guests = [];
   eventNames = {};
   tbody.replaceChildren();
@@ -84,10 +89,8 @@ function lockDashboard(message) {
 }
 
 function handleLinkError(response) {
-  if (!backend || ![401, 403, 503].includes(response.status)) return false;
-  lockDashboard(response.status === 503
-    ? 'The private dashboard link is unavailable. Please check with the wedding organizers.'
-    : 'Open the private dashboard link shared by the wedding organizers.');
+  if (!backend || ![401, 403].includes(response.status)) return false;
+  lockDashboard('Open the private dashboard link shared by the wedding organizers.');
   return true;
 }
 
@@ -114,17 +117,24 @@ async function downloadCsv() {
   }
 }
 
-async function loadReplies() {
+async function loadReplies(automatic = false) {
+  if (refresh.disabled || (backend && !credential)) return;
+
   const token = credential;
   refresh.disabled = true;
-  status.textContent = 'Loading replies…';
+  if (!automatic) status.textContent = 'Loading replies…';
   try {
     const response = await organizerRequest('data', token);
     if (token !== credential || handleLinkError(response)) return;
     if (!response.ok || response.redirected) throw new Error('Unable to load replies');
-    const data = await response.json();
+    const payload = await response.text();
     if (token !== credential) return;
-    ({ guests, eventNames } = data);
+    if (payload === lastReplyPayload) {
+      status.textContent = '';
+      return;
+    }
+    ({ guests, eventNames } = JSON.parse(payload));
+    lastReplyPayload = payload;
     if (actions) actions.hidden = false;
 
     const attending = guests.filter((guest) => guest.attendance === 'yes');
@@ -148,16 +158,20 @@ async function loadReplies() {
     status.textContent = '';
   } catch {
     if (token === credential) {
-      const message = 'Could not load replies. Please try again.';
-      if (backend) lockDashboard(message);
-      else status.textContent = message;
+      status.textContent = backend
+        ? 'Could not update replies. The dashboard will retry automatically.'
+        : 'Could not load replies. Please try again.';
     }
   } finally {
     refresh.disabled = false;
   }
 }
 
-refresh.addEventListener('click', loadReplies);
+function refreshVisibleDashboard() {
+  if (!document.hidden) loadReplies(true);
+}
+
+refresh.addEventListener('click', () => loadReplies());
 search.addEventListener('input', renderGuests);
 attendance.addEventListener('change', renderGuests);
 eventFilter.addEventListener('change', renderGuests);
@@ -173,6 +187,8 @@ if (backend) {
   if (token) {
     credential = token;
     loadReplies();
+    refreshTimer = setInterval(refreshVisibleDashboard, refreshIntervalMs);
+    document.addEventListener('visibilitychange', refreshVisibleDashboard);
   } else {
     lockDashboard('Open the private dashboard link shared by the wedding organizers.');
   }
