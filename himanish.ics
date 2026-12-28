@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Himani and Manish//Wedding Invitation//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:himanish-wedding-20270214@invite
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270216
+SUMMARY:Himani and Manish's Wedding Celebrations
+LOCATION:Bharatpur\, Rajasthan
+DESCRIPTION:Wedding day: 15 February. Celebrations on 14 and 15 February.
+END:VEVENT
+END:VCALENDAR
