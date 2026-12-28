@@ -62,7 +62,7 @@ function renderGuests() {
 function organizerRequest(resource, token) {
   if (!backend) return fetch('/organizer/' + resource, { cache: 'no-store' });
   return fetch(backend + '/organizer/api/' + resource, {
-    headers: token ? { Authorization: 'Bearer ' + token } : {},
+    headers: token ? { 'X-Organizer-Key': token } : {},
     credentials: 'omit',
     cache: 'no-store',
   });
