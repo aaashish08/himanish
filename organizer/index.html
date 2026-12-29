@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#3e101e">
   <title>#himanish · RSVP organizer</title>
-  <link rel="stylesheet" href="../organizer.css?v=phone">
-  <script src="../organizer.js?v=phone" defer></script>
+  <link rel="stylesheet" href="../organizer.css?v=phone-only">
+  <script src="../organizer.js?v=phone-only" defer></script>
 </head>
 <body data-organizer-backend="https://himanish-wedding-2027.golden-cup-2151.chatgpt.site">
   <main>
@@ -28,13 +28,13 @@
         <h2 id="headcount-title">Headcount</h2>
         <dl class="counts" id="rsvp-totals"></dl>
         <dl class="counts" id="event-totals"></dl>
-        <p class="note">The latest reply per phone number counts. Earlier email-based replies are grouped by email. Each selected event gets the party size from that reply.</p>
+        <p class="note">The latest reply per phone number counts. Each selected event gets the party size from that reply.</p>
       </section>
       <section aria-labelledby="guest-title">
         <h2 id="guest-title">Guest replies</h2>
         <div class="filters">
           <label>Search guests
-            <input type="search" id="guest-search" placeholder="Name, phone or email">
+            <input type="search" id="guest-search" placeholder="Name or phone number">
           </label>
           <label>Attendance
             <select id="attendance-filter"><option value="">All replies</option><option value="yes">Attending</option><option value="no">Declined</option></select>

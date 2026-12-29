@@ -38,7 +38,7 @@ function renderGuests() {
   const query = search.value.trim().toLowerCase();
   const phoneQuery = /^[+0-9().\s-]+$/.test(query) ? query.replace(/\D/g, '') : '';
   const filtered = guests.filter((guest) =>
-    (!query || guest.name.toLowerCase().includes(query) || guest.email?.toLowerCase().includes(query) ||
+    (!query || guest.name.toLowerCase().includes(query) ||
       (phoneQuery && guest.phone?.replace(/\D/g, '').includes(phoneQuery))) &&
     (!attendance.value || guest.attendance === attendance.value) &&
     (!eventFilter.value || guest.events.includes(eventFilter.value)),
@@ -53,7 +53,7 @@ function renderGuests() {
     const name = document.createElement('strong');
     const contact = document.createElement('span');
     name.textContent = guest.name;
-    contact.textContent = guest.phone || guest.email;
+    contact.textContent = guest.phone;
     contact.className = 'guest-contact';
     row.insertCell().append(name, contact);
     row.insertCell().textContent = guest.attendance === 'yes' ? 'Attending' : 'Declined';

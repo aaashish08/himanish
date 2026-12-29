@@ -241,7 +241,7 @@ form.addEventListener('submit', async (event) => {
 
   const values = {
     name: data.get('name'),
-    ...(data.has('phone') ? { phone: data.get('phone') } : { email: data.get('email') }),
+    phone: data.get('phone'),
     attendance: data.get('attendance'),
     partySize: attending ? Number(data.get('partySize')) : 0,
     events,
