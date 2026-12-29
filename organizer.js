@@ -36,8 +36,10 @@ function showTotals(selector, items) {
 
 function renderGuests() {
   const query = search.value.trim().toLowerCase();
+  const phoneQuery = /^[+0-9().\s-]+$/.test(query) ? query.replace(/\D/g, '') : '';
   const filtered = guests.filter((guest) =>
-    (!query || guest.name.toLowerCase().includes(query) || guest.email.toLowerCase().includes(query)) &&
+    (!query || guest.name.toLowerCase().includes(query) || guest.email?.toLowerCase().includes(query) ||
+      (phoneQuery && guest.phone?.replace(/\D/g, '').includes(phoneQuery))) &&
     (!attendance.value || guest.attendance === attendance.value) &&
     (!eventFilter.value || guest.events.includes(eventFilter.value)),
   );
@@ -49,11 +51,11 @@ function renderGuests() {
   tbody.replaceChildren(...filtered.map((guest) => {
     const row = document.createElement('tr');
     const name = document.createElement('strong');
-    const email = document.createElement('span');
+    const contact = document.createElement('span');
     name.textContent = guest.name;
-    email.textContent = guest.email;
-    email.className = 'guest-email';
-    row.insertCell().append(name, email);
+    contact.textContent = guest.phone || guest.email;
+    contact.className = 'guest-contact';
+    row.insertCell().append(name, contact);
     row.insertCell().textContent = guest.attendance === 'yes' ? 'Attending' : 'Declined';
     row.insertCell().textContent = guest.partySize;
     row.insertCell().textContent = guest.events.map((key) => eventNames[key]).join(', ') || '—';

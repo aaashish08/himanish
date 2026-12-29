@@ -39,7 +39,7 @@ table { font-size: .94rem; width: 100%; border-collapse: collapse; text-align: l
 th, td { padding: .7rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { background: #f3e1c9; }
 tbody tr:last-child td { border-bottom: 0; }
-.guest-email { display: block; color: #66463a; overflow-wrap: anywhere; }
+.guest-contact { display: block; color: #66463a; overflow-wrap: anywhere; }
 @media (max-width: 40rem) {
   .filters { grid-template-columns: 1fr 1fr; }
   .filters label:first-child { grid-column: 1 / -1; }
