@@ -385,11 +385,12 @@ main > section { scroll-margin-top: 3.5rem; }
 .save-stamp time span { padding-top: .55rem; font: 700 1rem/1.2 var(--sans); letter-spacing: .1em; }
 .save-copy > p:not(.eyebrow) { max-width: 27rem; margin: .85rem 0 1.15rem; color: var(--ink); }
 .draft-note { margin: .85rem auto 0; width: min(100%, 41rem); color: #ffe0bd; }
-.days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.35rem; margin: 2.15rem auto 1.3rem; }
+.days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; align-items: stretch; gap: 1.35rem; margin: 2.15rem auto 1.3rem; }
 .day {
   position: relative;
   display: grid;
   justify-items: center;
+  align-content: start;
   padding: 1.5rem clamp(.7rem, 3vw, 1.45rem) .55rem;
   background: radial-gradient(ellipse at top left, #efd0a1, #fff1da 38%);
   color: var(--wine);
@@ -503,7 +504,7 @@ main > section { scroll-margin-top: 3.5rem; }
 .venue-art { position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #2f1019 3%, #33141ae0 29%, #36191518 88%), url('./assets/mandap.jpg') center 50% / cover; }
 .venue .section-content { padding-bottom: clamp(2.2rem, 6vw, 4rem); }
 .venue .eyebrow { color: var(--pale-gold); }
-.venue-state { font: 600 1.7rem var(--serif); margin: .15rem 0 .5rem; }
+.venue-address { margin: .55rem auto 0; max-width: 32rem; }
 .venue .button { margin-top: 1rem; background: #fff0d8; color: #481222; }
 .venue .button:hover { background: #f6d8a5; }
 .guest-photos {

@@ -4,11 +4,13 @@ PRODID:-//Himani and Manish//Wedding Invitation//EN
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:himanish-wedding-20270214@invite
-DTSTAMP:20261213T000000Z
+DTSTAMP:20261229T175240Z
+SEQUENCE:1
 DTSTART;VALUE=DATE:20270214
 DTEND;VALUE=DATE:20270216
 SUMMARY:Himani and Manish's Wedding Celebrations
-LOCATION:Bharatpur\, Rajasthan
+LOCATION:The Grand Barso\, NH 21\, Agra-Jaipur Highway\, Village Barso\,
+  Bharatpur\, Rajasthan 321001\, India
 DESCRIPTION:Wedding day: 15 February. Celebrations on 14 and 15 February.
 END:VEVENT
 END:VCALENDAR
