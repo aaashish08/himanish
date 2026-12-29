@@ -10,6 +10,8 @@ const tbody = document.querySelector('#guest-rows');
 const backend = document.body.dataset.organizerBackend;
 const actions = document.querySelector('#organizer-actions');
 const download = document.querySelector('#download-csv');
+const unlock = document.querySelector('#dashboard-unlock');
+const linkInput = document.querySelector('#private-dashboard-link');
 const dateFormat = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
 });
@@ -83,11 +85,22 @@ function rememberAdminKey(key) {
   }
 }
 
+function keyFromLink(value) {
+  const input = value.trim();
+  if (/^[A-Za-z0-9_-]{43}$/.test(input)) return input;
+  try {
+    const hash = input.startsWith('#') ? input : new URL(input).hash;
+    return decodeURIComponent(hash).match(/^#key=([A-Za-z0-9_-]{43})$/)?.[1];
+  } catch {
+    // The text was not a usable dashboard link.
+  }
+}
+
 function readAdminKey() {
   const hash = location.hash;
   if (hash) {
     history.replaceState(null, '', location.pathname + location.search);
-    return hash.match(/^#key=([A-Za-z0-9_-]{43})$/)?.[1];
+    return keyFromLink(hash);
   }
   try {
     const stored = sessionStorage.getItem(organizerSessionKey) ?? '';
@@ -113,12 +126,13 @@ function lockDashboard(message) {
   eventFilter.replaceChildren(new Option('All events', ''));
   dashboard.hidden = true;
   actions.hidden = true;
+  unlock.hidden = false;
   status.textContent = message;
 }
 
 function handleLinkError(response) {
   if (!backend || ![401, 403].includes(response.status)) return false;
-  lockDashboard('Open the private dashboard link shared by the wedding organizers.');
+  lockDashboard('This private link did not unlock the dashboard. Check the full link and try again.');
   return true;
 }
 
@@ -204,16 +218,16 @@ refresh.addEventListener('click', () => loadReplies());
 search.addEventListener('input', renderGuests);
 attendance.addEventListener('change', renderGuests);
 eventFilter.addEventListener('change', renderGuests);
-function openAdminDashboard() {
-  const token = readAdminKey();
+function openAdminDashboard(token) {
   if (!token) {
-    lockDashboard('Open the private dashboard link shared by the wedding organizers.');
+    lockDashboard('Open or paste the private dashboard link shared by the wedding organizers.');
     return;
   }
 
   if (credential && credential !== token) lockDashboard('Opening the dashboard…');
   credential = token;
   rememberAdminKey(token);
+  unlock.hidden = true;
   loadReplies();
   if (refreshTimer === undefined) {
     refreshTimer = setInterval(refreshVisibleDashboard, refreshIntervalMs);
@@ -223,11 +237,22 @@ function openAdminDashboard() {
 if (backend) {
   download.addEventListener('click', downloadCsv);
   document.querySelector('#pages-lock').addEventListener('click', () => {
-    lockDashboard('Dashboard locked. Reopen your private dashboard link to continue.');
+    lockDashboard('Dashboard locked. Open or paste your private dashboard link to continue.');
+  });
+  unlock.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const token = keyFromLink(linkInput.value);
+    if (!token) {
+      status.textContent = 'Paste the full dashboard link, including the part after #.';
+      linkInput.focus();
+      return;
+    }
+    linkInput.value = '';
+    openAdminDashboard(token);
   });
   document.addEventListener('visibilitychange', refreshVisibleDashboard);
-  window.addEventListener('hashchange', openAdminDashboard);
-  openAdminDashboard();
+  window.addEventListener('hashchange', () => openAdminDashboard(readAdminKey()));
+  openAdminDashboard(readAdminKey());
 } else {
   loadReplies();
 }

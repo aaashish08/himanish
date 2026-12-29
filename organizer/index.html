@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#3e101e">
   <title>#himanish · RSVP organizer</title>
-  <link rel="stylesheet" href="../organizer.css?v=phone-only">
-  <script src="../organizer.js?v=tab-refresh" defer></script>
+  <link rel="stylesheet" href="../organizer.css?v=private-link">
+  <script src="../organizer.js?v=private-link" defer></script>
 </head>
 <body data-organizer-backend="https://himanish-wedding-2027.golden-cup-2151.chatgpt.site">
   <main>
@@ -22,6 +22,13 @@
       </div>
     </header>
     <p id="loading-status" role="status">Loading replies…</p>
+    <form class="dashboard-unlock" id="dashboard-unlock" method="post" hidden>
+      <label for="private-dashboard-link">Private dashboard link</label>
+      <div class="actions">
+        <input id="private-dashboard-link" type="password" autocomplete="off" spellcheck="false" required>
+        <button type="submit">Open dashboard</button>
+      </div>
+    </form>
     <noscript><p>Enable JavaScript to view the dashboard.</p></noscript>
     <div id="rsvp-dashboard" hidden>
       <section aria-labelledby="headcount-title">
