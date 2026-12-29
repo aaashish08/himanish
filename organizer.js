@@ -20,6 +20,7 @@ let credential;
 let refreshTimer;
 let lastReplyPayload;
 const refreshIntervalMs = 15_000;
+const organizerSessionKey = 'himanish-rsvp-organizer';
 
 function showTotals(selector, items) {
   const container = document.querySelector(selector);
@@ -73,8 +74,33 @@ function organizerRequest(resource, token) {
   });
 }
 
+function rememberAdminKey(key) {
+  try {
+    if (key) sessionStorage.setItem(organizerSessionKey, key);
+    else sessionStorage.removeItem(organizerSessionKey);
+  } catch {
+    // The current page can still use its key when browser storage is unavailable.
+  }
+}
+
+function readAdminKey() {
+  const hash = location.hash;
+  if (hash) {
+    history.replaceState(null, '', location.pathname + location.search);
+    return hash.match(/^#key=([A-Za-z0-9_-]{43})$/)?.[1];
+  }
+  try {
+    const stored = sessionStorage.getItem(organizerSessionKey) ?? '';
+    if (/^[A-Za-z0-9_-]{43}$/.test(stored)) return stored;
+  } catch {
+    // Opening the original admin link works without tab storage.
+  }
+}
+
 function lockDashboard(message) {
   clearInterval(refreshTimer);
+  refreshTimer = undefined;
+  rememberAdminKey();
   credential = undefined;
   lastReplyPayload = undefined;
   guests = [];
@@ -166,6 +192,7 @@ async function loadReplies(automatic = false) {
     }
   } finally {
     refresh.disabled = false;
+    if (backend && credential && token !== credential) loadReplies();
   }
 }
 
@@ -177,23 +204,30 @@ refresh.addEventListener('click', () => loadReplies());
 search.addEventListener('input', renderGuests);
 attendance.addEventListener('change', renderGuests);
 eventFilter.addEventListener('change', renderGuests);
+function openAdminDashboard() {
+  const token = readAdminKey();
+  if (!token) {
+    lockDashboard('Open the private dashboard link shared by the wedding organizers.');
+    return;
+  }
+
+  if (credential && credential !== token) lockDashboard('Opening the dashboard…');
+  credential = token;
+  rememberAdminKey(token);
+  loadReplies();
+  if (refreshTimer === undefined) {
+    refreshTimer = setInterval(refreshVisibleDashboard, refreshIntervalMs);
+  }
+}
+
 if (backend) {
   download.addEventListener('click', downloadCsv);
   document.querySelector('#pages-lock').addEventListener('click', () => {
     lockDashboard('Dashboard locked. Reopen your private dashboard link to continue.');
   });
-
-  const hash = location.hash;
-  if (hash) history.replaceState(null, '', location.pathname + location.search);
-  const token = hash.match(/^#key=([A-Za-z0-9_-]{43})$/)?.[1];
-  if (token) {
-    credential = token;
-    loadReplies();
-    refreshTimer = setInterval(refreshVisibleDashboard, refreshIntervalMs);
-    document.addEventListener('visibilitychange', refreshVisibleDashboard);
-  } else {
-    lockDashboard('Open the private dashboard link shared by the wedding organizers.');
-  }
+  document.addEventListener('visibilitychange', refreshVisibleDashboard);
+  window.addEventListener('hashchange', openAdminDashboard);
+  openAdminDashboard();
 } else {
   loadReplies();
 }
