@@ -413,11 +413,7 @@ main > section { scroll-margin-top: 3.5rem; }
 .timeline h4 { margin: .13rem 0 .23rem; font: 700 clamp(1.37rem, 5vw, 1.85rem)/1.06 var(--serif); }
 .timeline p { color: var(--ink); font-size: .93rem; line-height: 1.45; }
 .event-picture { aspect-ratio: 1; border: 1px solid #ce9d5b; border-radius: 50%; }
-.event-tea { background: #efd0aa url('./assets/courtyard.jpg') 42% 91% / 235%; }
-.event-portraits { background: #efd0aa url('./assets/haveli.jpg') 16% 35% / 185%; }
 .event-time { color: #794323; font-weight: 700; font-size: .83rem; font-variant-numeric: tabular-nums; }
-.proposed { display: inline-block; margin-left: .4rem; color: #70401f; background: #f4dbb4; border-radius: .2rem; padding: .05rem .4rem; font-size: .76rem; font-weight: 700; }
-.details { margin-bottom: .25rem; color: #f9e1cf; }
 
 .tile { background-size: 200% 200%; background-repeat: no-repeat; }
 .attire { background-color: #f4dfbd; background-image: url('./assets/attire-palettes.jpg'); }
@@ -517,7 +513,7 @@ main > section { scroll-margin-top: 3.5rem; }
 }
 .guest-photos h2 { margin-bottom: .75rem; }
 .guest-photos p { max-width: 35rem; margin-inline: auto; }
-.guest-photos .photos-status { margin-top: 1rem; color: var(--pale-gold); }
+.guest-photos .button { margin-top: 1rem; }
 .reveal.is-pending {
   opacity: 0;
   transform: translateY(1.3rem);
