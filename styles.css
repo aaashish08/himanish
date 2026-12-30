@@ -600,6 +600,7 @@ footer.closing {
 .closing .closing-names { color: #fff2d7; font: 600 clamp(2.7rem, 9vw, 5.8rem)/1 var(--serif); margin: .35rem 0 .45rem; }
 .closing em { color: var(--pale-gold); }
 .closing-message { margin: 0 0 1rem; }
+.closing-credit { margin-top: 1.4rem; font-size: .875rem; color: var(--pale-gold); }
 
 @media (min-width: 50rem) and (min-aspect-ratio: 10/9) {
   .hero-art {
