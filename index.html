@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#3e101e">
   <meta name="description" content="Join Himani and Manish for their wedding on 15 February 2027 at The Grand Barso in Bharatpur, Rajasthan.">
   <title>Himani &amp; Manish · #himanish</title>
-  <link rel="stylesheet" href="./styles.css?v=venue">
+  <link rel="stylesheet" href="./styles.css?v=rsvp-dates">
   <link rel="preload" as="image" href="./assets/envelope.jpg">
   <script src="./invite.js?v=phone-only" defer></script>
 </head>
@@ -206,10 +206,16 @@
             <div id="attendance-details" hidden>
               <fieldset class="choices">
                 <legend>Which celebrations will you attend?</legend>
-                <label><input type="checkbox" name="events" value="haldi"> Haldi</label>
-                <label><input type="checkbox" name="events" value="sangeet"> Sangeet &amp; Cocktail Party</label>
-                <label><input type="checkbox" name="events" value="pheras"> Pheras</label>
-                <label><input type="checkbox" name="events" value="varmala"> Varmala &amp; Dinner</label>
+                <fieldset class="rsvp-day">
+                  <legend><time datetime="2027-02-14">14 February 2027</time></legend>
+                  <label><input type="checkbox" name="events" value="haldi"> Haldi</label>
+                  <label><input type="checkbox" name="events" value="sangeet"> Sangeet &amp; Cocktail Party</label>
+                </fieldset>
+                <fieldset class="rsvp-day">
+                  <legend><time datetime="2027-02-15">15 February 2027</time></legend>
+                  <label><input type="checkbox" name="events" value="pheras"> Pheras</label>
+                  <label><input type="checkbox" name="events" value="varmala"> Varmala &amp; Dinner</label>
+                </fieldset>
               </fieldset>
               <label>How many invited guests are you replying for, including yourself?
                 <input class="guest-count" name="partySize" type="number" min="1" max="30" value="1" inputmode="numeric">
